@@ -1,0 +1,70 @@
+{
+  "manifest_version": 3,
+  "name": "Rikkei LMS Auto Study",
+  "version": "2.7.0",
+  "description": "Một chạm hoàn thành video, bài đọc và quiz trên LMS Rikkei (lms-student.rikkei.edu.vn).",
+  "permissions": [
+    "storage",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://lms-student.rikkei.edu.vn/*"
+  ],
+  "optional_host_permissions": [
+    "*://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "LMS Auto Study",
+    "default_icon": {
+      "16": "icons/16.png",
+      "32": "icons/32.png"
+    }
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://lms-student.rikkei.edu.vn/*"
+      ],
+      "js": [
+        "lib/util.js",
+        "lib/api.js",
+        "lib/llm.js",
+        "lib/solver.js",
+        "content.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "panel.css"
+      ],
+      "matches": [
+        "https://lms-student.rikkei.edu.vn/*"
+      ]
+    },
+    {
+      "resources": [
+        "icons/*.png"
+      ],
+      "matches": [
+        "https://lms-student.rikkei.edu.vn/*"
+      ]
+    }
+  ],
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  }
+}

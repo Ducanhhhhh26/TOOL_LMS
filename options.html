@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<title>Cài đặt - Rikkei LMS Auto Study</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --deep: #0f0f10; --page: #141415; --card: #19191b; --raised: #232325;
+    --line: rgba(237,237,237,.08); --line-strong: rgba(237,237,237,.14);
+    --text: #ededed; --text-2: #a1a1a6; --muted: #85858b;
+    --accent: #c8d14a; --accent-ink: #16170a;
+    --ok: #4cc38a; --err: #e5484d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 40px 24px 72px;
+    background: var(--page); color: var(--text);
+    font-family: "Inter", -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 13.5px; line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  .titleRow { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .titleRow img { border-radius: 6px; display: block; }
+  h1 { font-size: 19px; font-weight: 500; margin: 0 0 6px; letter-spacing: 0; }
+  p.sub { margin: 0 0 28px; color: var(--text-2); font-size: 13px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 18px 20px 16px; margin-bottom: 14px;
+  }
+  /* section heading: sentence case, one weight, no eyebrow */
+  .card h2 { font-size: 13px; font-weight: 500; margin: 0 0 14px; color: var(--text); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+  .grid.three { grid-template-columns: repeat(3, 1fr); }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  input[type="text"], input[type="password"], input[type="number"], select, textarea {
+    width: 100%; background: var(--raised); color: var(--text);
+    border: 1px solid var(--line-strong); border-radius: 6px;
+    padding: 8px 10px; font-size: 13px; outline: none;
+    font-family: inherit;
+  }
+  textarea { font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 12.5px; line-height: 1.6; resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible {
+    border-color: #4a4a50; outline: 2px solid rgba(200, 209, 74, .5); outline-offset: 1px;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+  button {
+    height: 32px; padding: 0 14px; border-radius: 6px; cursor: pointer;
+    background: var(--raised); color: var(--text);
+    border: 1px solid var(--line); font-size: 12.5px; font-weight: 500;
+  }
+  button:hover { background: #2a2a2d; border-color: var(--line-strong); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+  button.primary:hover { background: #d3dc5b; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.6; }
+  .switch { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text-2); }
+  .status { font-size: 12.5px; color: var(--muted); }
+  .ok { color: var(--ok); }
+  .err { color: var(--err); }
+  code {
+    background: var(--raised); color: var(--text-2);
+    padding: 1px 5px; border-radius: 4px;
+    font-family: "JetBrains Mono", ui-monospace, Consolas, monospace; font-size: 11.5px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="titleRow">
+    <img src="icons/48.png" alt="" width="24" height="24" />
+    <h1>LMS Auto Study</h1>
+  </div>
+  <p class="sub">Tự động hoàn thành video, bài đọc và quiz trên lms-student.rikkei.edu.vn. Cần đăng nhập sẵn trên trình duyệt này.</p>
+
+  <div class="card">
+    <h2>Nhà cung cấp AI</h2>
+    <div class="grid">
+      <div>
+        <label>Provider</label>
+        <select id="provider">
+          <option value="gemini">Google Gemini nhanh (mặc định)</option>
+          <option value="gemini_full">Google Gemini - đầy đủ (hydrogen → lite)</option>
+          <option value="openai">OpenAI / tương thích OpenAI (DeepSeek, Groq, OpenRouter, Qwen, LM Studio...)</option>
+          <option value="anthropic">Anthropic Claude</option>
+          <option value="ollama">Ollama (chạy máy local)</option>
+        </select>
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <label>Danh sách model, ưu tiên từ trên xuống, tự xoay vòng khi model trên hết quota/lỗi</label>
+        <textarea id="models" rows="6" spellcheck="false" placeholder="gemini-4-hydrogen&#10;gemini-3.8-flash&#10;gemini-3.5-flash&#10;gemini-3-flash-preview&#10;gemini-3.5-flash-lite&#10;gemini-3.1-flash-lite" style="width:100%;background:#1d2030;color:#e8e9f3;border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:10px 11px;font-size:12.5px;font-family:ui-monospace,Consolas,monospace;line-height:1.6;outline:none;resize:vertical;"></textarea>
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <label>Base URL (chỉ đổi khi dùng gateway riêng)</label>
+        <input id="baseUrl" type="text" placeholder="https://generativelanguage.googleapis.com/v1beta" />
+      </div>
+      <div style="grid-column: 1 / -1;">
+        <label>API key</label>
+        <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off" />
+      </div>
+      <div>
+        <label>Temperature</label>
+        <input id="temperature" type="number" step="0.1" min="0" max="1" />
+      </div>
+      <div>
+        <label>Max tokens (8192 mặc định, tối đa 32768)</label>
+        <input id="maxTokens" type="number" step="512" min="1024" max="32768" />
+      </div>
+      <div>
+        <label>Timeout mỗi request (ms)</label>
+        <input id="timeoutMs" type="number" step="1000" min="5000" max="120000" />
+      </div>
+      <div style="display:flex;align-items:flex-end;">
+        <label class="switch"><input id="thinkingOff" type="checkbox" /> Tắt thinking (phản hồi nhanh)</label>
+      </div>
+    </div>
+    <div class="row">
+      <button id="btnSave" class="primary">Lưu cài đặt</button>
+      <button id="btnTest">Kiểm tra kết nối</button>
+      <button id="btnListModels">Tải danh sách model</button>
+      <button id="btnFillModels">Điền thứ tự gợi ý</button>
+      <button id="btnBench">Đo &amp; xếp thứ tự</button>
+      <button id="btnPerm">Cấp quyền truy cập</button>
+      <span id="status" class="status"></span>
+      <button id="btnHealth">Trạng thái model</button>
+      <button id="btnResetHealth">Đặt lại</button>
+    </div>
+    <div id="modelStatus" class="hint"></div>
+    <div class="hint">Gemini free tier: lấy key ở <code>aistudio.google.com/apikey</code>, Base URL để trống, bấm <b>Tải danh sách model</b> rồi chọn. Ví dụ: DeepSeek → <code>https://api.deepseek.com/v1</code>, model <code>deepseek-chat</code>. Groq → <code>https://api.groq.com/openai/v1</code>. Ollama → <code>http://127.0.0.1:11434</code>, model <code>qwen2.5:7b</code>.</div>
+  </div>
+
+  <div class="card">
+    <h2>Hành vi tự động</h2>
+    <div class="grid three">
+      <div>
+        <label>% video tối thiểu gửi lên</label>
+        <input id="watchPercent" type="number" min="1" max="100" />
+      </div>
+      <div>
+        <label>Delay giữa các request (ms)</label>
+        <input id="delayMs" type="number" min="0" max="5000" />
+      </div>
+      <div>
+        <label>Số lần thử lại bài đọc</label>
+        <input id="readingTries" type="number" min="1" max="5" />
+      </div>
+      <div>
+        <label>Số lần thử lại quiz</label>
+        <input id="quizRetries" type="number" min="0" max="2" />
+      </div>
+      <div>
+        <label>Ngân sách dò đáp án sau khi đạt (request)</label>
+        <input id="harvestBudget" type="number" min="0" max="40" />
+      </div>
+      <div>
+        <label>Tải trước song song (1-6)</label>
+        <input id="prefetchConcurrency" type="number" min="1" max="6" />
+      </div>
+      <div>
+        <label>Link điền khi mở khoá thực hành (để trống 3 dấu cách)</label>
+        <input id="unlockPlaceholderUrl" type="text" placeholder="   " />
+      </div>
+    </div>
+    <div class="row" style="gap:18px;">
+      <label class="switch"><input id="doVideo" type="checkbox" /> Tự động video</label>
+      <label class="switch"><input id="doReading" type="checkbox" /> Tự động bài đọc</label>
+      <label class="switch"><input id="doQuiz" type="checkbox" /> Tự động quiz</label>
+      <label class="switch"><input id="skipCompleted" type="checkbox" /> Bỏ qua bài đã xong</label>
+      <label class="switch"><input id="stopWhenLocked" type="checkbox" /> Dừng khi gặp session khoá</label>
+      <label class="switch"><input id="oracle" type="checkbox" /> Dò đáp án trực tiếp khi đủ lượt</label>
+      <label class="switch"><input id="harvest" type="checkbox" /> Lưu đáp án sau khi đạt</label>
+      <label class="switch"><input id="dryRun" type="checkbox" /> Chế độ thử (không nộp)</label>
+    </div>
+    <div class="row">
+      <button id="btnSave2" class="primary">Lưu cài đặt</button>
+      <button id="btnReset">Khôi phục mặc định</button>
+      <button id="btnClearCache">Xoá cache đáp án</button>
+      <span id="status2" class="status"></span>
+    </div>
+    <div class="hint">Cache đáp án giúp các lần sau nhanh hơn: đáp án video đúng và đáp án quiz đã đạt sẽ được lưu cục bộ (chrome.storage.local).</div>
+    <div class="row">
+      <button id="btnExportBank">Xuất ngân hàng đáp án</button>
+      <button id="btnExportPrefetch">Xuất đề đã tải trước</button>
+      <button id="btnImportBank">Nhập ngân hàng đáp án</button>
+      <input id="importFile" type="file" accept="application/json" style="display:none" />
+      <span id="bankInfo" class="status"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Cách dùng</h2>
+    <div class="hint">
+      1. Đăng nhập lms-student.rikkei.edu.vn bằng tài khoản của bạn.<br />
+      2. Mở bất kỳ trang nào của LMS, bấm nút ở góc phải dưới.<br />
+      3. Chọn <b>Hoàn thành tất cả</b> (mọi khoá) hoặc <b>Khoá này</b> / <b>Bài đang mở</b>.<br />
+      4. Theo dõi log trong panel. Video dùng brute-force đáp án đúng (không cần AI); bài đọc và quiz cần API key AI.
+    </div>
+  </div>
+</div>
+<script src="options.js"></script>
+</body>
+</html>
