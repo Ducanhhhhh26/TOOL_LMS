@@ -3,13 +3,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   const got = await chrome.storage.local.get(['settings']);
   const s = got.settings || {};
   const llm = s.llm || {};
-  const provider = llm.provider || 'gemini';
+  const provider = llm.provider || 'openai';
   const modelCount = (Array.isArray(llm.models) && llm.models.length) || (llm.model ? 1 : 0);
   const hasKey = provider === 'ollama' ? !!(llm.baseUrl && modelCount) : !!(llm.apiKey && modelCount);
   const first = (Array.isArray(llm.models) && llm.models[0]) || llm.model || '';
   status.innerHTML = hasKey
     ? '<span class="ok">' + provider + ' / ' + modelCount + ' model</span><br/>Ưu tiên ' + (first || 'chưa đặt') + '<br/>Đã sẵn sàng cho video, bài đọc và quiz.'
-    : '<span class="err">Chưa nhập API key (' + provider + ')</span><br/>Video vẫn chạy được; bài đọc và quiz cần API key.<br/>Mặc định đã điền sẵn danh sách model Gemini.';
+    : '<span class="err">Chưa nhập API key (' + provider + ')</span><br/>Video vẫn chạy được; bài đọc và quiz cần API key.<br/>Mở Cài đặt để chọn model và nhập key.';
 
   document.getElementById('openOptions').addEventListener('click', () => {
     chrome.runtime.openOptionsPage();

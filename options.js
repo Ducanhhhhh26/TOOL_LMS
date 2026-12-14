@@ -2,14 +2,22 @@
 const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-4-hydrogen', 'gemini-3-flash-preview'];
 const GEMINI_MODELS_FULL = ['gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.1-pro-preview', 'gemini-3-flash-preview', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it'];
 
+const PROVIDER_PRESET = {
+  gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta', models: GEMINI_MODELS },
+  gemini_full: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta', models: GEMINI_MODELS_FULL },
+  openai: { baseUrl: 'https://api.openai.com/v1', models: ['gpt-4.1', 'gpt-4.1-mini'] },
+  anthropic: { baseUrl: 'https://api.anthropic.com', models: ['claude-3-5-haiku-latest', 'claude-3-5-sonnet-latest'] },
+  ollama: { baseUrl: 'http://127.0.0.1:11434', models: ['qwen2.5:7b', 'llama3.1:8b'] },
+};
+
 const DEFAULTS = {
   llm: {
     enabled: true,
-    provider: 'gemini',
-    baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+    provider: 'openai',
+    baseUrl: 'https://api.openai.com/v1',
     apiKey: '',
-    model: GEMINI_MODELS[0],
-    models: GEMINI_MODELS.slice(),
+    model: 'gpt-4.1',
+    models: ['gpt-4.1', 'gpt-4.1-mini'],
     timeoutMs: 25000,
     thinkingOff: true,
     temperature: 0.2,
@@ -106,11 +114,12 @@ function collect() {
 async function save() {
   const settings = collect();
   try {
-    const preset = PROVIDER_PRESET[settings.llm.provider] || PROVIDER_PRESET.gemini;
-    const base = settings.llm.baseUrl || preset.baseUrl;
-    const origins = new Set([new URL(base).origin + '/*', new URL(preset.baseUrl).origin + '/*']);
-    await chrome.permissions.request({ origins: [...origins] });
-  } catch (e) {}
+    const base = settings.llm.baseUrl || PROVIDER_PRESET[settings.llm.provider].baseUrl;
+    const granted = await chrome.permissions.request({ origins: [new URL(base).origin + '/*'] });
+    if (!granted) return setStatus('Chưa lưu vì thiếu quyền truy cập API.', 'err');
+  } catch (e) {
+    return setStatus('Chưa lưu cài đặt. ' + e.message, 'err');
+  }
   await chrome.storage.local.set({ settings });
   setStatus('Đã lưu cài đặt (đã cấp quyền gọi API).', 'ok');
 }
@@ -324,15 +333,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       setStatus('File không hợp lệ: ' + e.message, 'err');
     }
   });
-  const PROVIDER_PRESET = {
-    gemini: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta', models: GEMINI_MODELS },
-    gemini_full: { baseUrl: 'https://generativelanguage.googleapis.com/v1beta', models: GEMINI_MODELS_FULL },
-    openai: { baseUrl: 'https://api.openai.com/v1', models: ['gpt-4o-mini', 'gpt-4.1-mini', 'gpt-4.1'] },
-    anthropic: { baseUrl: 'https://api.anthropic.com', models: ['claude-3-5-haiku-latest', 'claude-3-5-sonnet-latest'] },
-    ollama: { baseUrl: 'http://127.0.0.1:11434', models: ['qwen2.5:7b', 'llama3.1:8b'] },
-  };
 
+
+  $('btnGPT').addEventListener('click', () => {
+    $('provider').value = 'openai';
+    $('provider').dispatchEvent(new Event('change'));
+    $('apiKey').focus();
+  });
   $('provider').addEventListener('change', () => {
+    $('apiKey').value = '';
     const p = $('provider').value;
     const preset = PROVIDER_PRESET[p];
     if (!preset) return;

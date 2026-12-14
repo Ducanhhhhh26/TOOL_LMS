@@ -8,8 +8,7 @@ Tiện ích mở rộng (Manifest V3) tự động hoàn thành **video**, **bà
 ## 0. Dùng nhanh (3 phút)
 
 1. **Cài**: `chrome://extensions` → bật *Developer mode* → **Load unpacked** → chọn thư mục `extension`.
-2. **Nhập key**: bấm icon tiện ích → **Cài đặt** → dán Gemini API key (aistudio.google.com/apikey) → **Lưu** → **Kiểm tra kết nối**.
-   Mọi thứ khác đã điền sẵn (Gemini, base URL, 4 model nhanh).
+2. **Nhập key**: bấm icon tiện ích → **Cài đặt** → chọn **Dùng GPT-4.1** → nhập [OpenAI API key](https://platform.openai.com/api-keys) → **Lưu cài đặt** → **Kiểm tra kết nối**. API tính phí riêng.
 3. **Đăng nhập LMS** ở tab khác như bình thường.
 4. **Mở một bài học**: `lms-student.rikkei.edu.vn/courses/<id>/lessons/<id>`.
 5. Bấm nút **⚡** góc phải dưới → panel mở ra → bấm **Bài đang mở** (làm 1 bài) hoặc **⚡ Hoàn thành tất cả** (làm hết khóa đang chọn).
@@ -41,9 +40,7 @@ Cách chữa nhanh: **Cài đặt → Danh sách model → chỉ giữ 2 dòng �
 
 ## 2. Cấu hình AI (cần cho bài đọc + quiz)
 
-> **Mặc định bây giờ là Gemini.** Khi mở trang Cài đặt lần đầu, Provider = `Google Gemini`,
-> Base URL = `https://generativelanguage.googleapis.com/v1beta` và danh sách 10 model đã điền sẵn
-> (thứ tự mạnh → nhẹ). Bạn chỉ cần dán API key và bấm **Lưu**.
+> Bản cài mới ưu tiên GPT-4.1 và dùng GPT-4.1 mini dự phòng khi gọi API gặp lỗi. Bản đã cài giữ cấu hình cũ đến khi bạn lưu lựa chọn mới.
 
 Danh sách model Gemini điền sẵn (đổi provider thì preset cũng tự đổi theo):
 
@@ -67,7 +64,7 @@ Bấm icon tiện ích → **Cài đặt** (hoặc nút ⚙ trong panel) → nh�
 
 | Provider | Base URL | Model gợi ý |
 |---|---|---|
-| OpenAI | `https://api.openai.com/v1` | `gpt-4o-mini` |
+| OpenAI | `https://api.openai.com/v1` | `gpt-4.1` |
 | DeepSeek | `https://api.deepseek.com/v1` | `deepseek-chat` |
 | Groq | `https://api.groq.com/openai/v1` | `llama-3.3-70b-versatile` |
 | OpenRouter | `https://openrouter.ai/api/v1` | `google/gemini-2.0-flash-001` |

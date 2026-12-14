@@ -78,17 +78,18 @@
     <div class="grid">
       <div>
         <label>Provider</label>
+        <button type="button" id="btnGPT">Dùng GPT-4.1</button>
         <select id="provider">
-          <option value="gemini">Google Gemini nhanh (mặc định)</option>
+          <option value="gemini">Google Gemini nhanh</option>
           <option value="gemini_full">Google Gemini - đầy đủ (hydrogen → lite)</option>
-          <option value="openai">OpenAI / tương thích OpenAI (DeepSeek, Groq, OpenRouter, Qwen, LM Studio...)</option>
+          <option value="openai">OpenAI (mặc định) / tương thích OpenAI (DeepSeek, Groq, OpenRouter, Qwen, LM Studio...)</option>
           <option value="anthropic">Anthropic Claude</option>
           <option value="ollama">Ollama (chạy máy local)</option>
         </select>
       </div>
       <div style="grid-column: 1 / -1;">
         <label>Danh sách model, ưu tiên từ trên xuống, tự xoay vòng khi model trên hết quota/lỗi</label>
-        <textarea id="models" rows="6" spellcheck="false" placeholder="gemini-4-hydrogen&#10;gemini-3.8-flash&#10;gemini-3.5-flash&#10;gemini-3-flash-preview&#10;gemini-3.5-flash-lite&#10;gemini-3.1-flash-lite" style="width:100%;background:#1d2030;color:#e8e9f3;border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:10px 11px;font-size:12.5px;font-family:ui-monospace,Consolas,monospace;line-height:1.6;outline:none;resize:vertical;"></textarea>
+        <textarea id="models" rows="6" spellcheck="false" placeholder="gpt-4.1&#10;gpt-4.1-mini" style="width:100%;background:#1d2030;color:#e8e9f3;border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:10px 11px;font-size:12.5px;font-family:ui-monospace,Consolas,monospace;line-height:1.6;outline:none;resize:vertical;"></textarea>
       </div>
       <div style="grid-column: 1 / -1;">
         <label>Base URL (chỉ đổi khi dùng gateway riêng)</label>
@@ -126,7 +127,7 @@
       <button id="btnResetHealth">Đặt lại</button>
     </div>
     <div id="modelStatus" class="hint"></div>
-    <div class="hint">Gemini free tier: lấy key ở <code>aistudio.google.com/apikey</code>, Base URL để trống, bấm <b>Tải danh sách model</b> rồi chọn. Ví dụ: DeepSeek → <code>https://api.deepseek.com/v1</code>, model <code>deepseek-chat</code>. Groq → <code>https://api.groq.com/openai/v1</code>. Ollama → <code>http://127.0.0.1:11434</code>, model <code>qwen2.5:7b</code>.</div>
+    <div class="hint">GPT-4.1 dùng API key từ <code>platform.openai.com/api-keys</code>. API tính phí riêng. Gemini free tier: lấy key ở <code>aistudio.google.com/apikey</code>, Base URL để trống, bấm <b>Tải danh sách model</b> rồi chọn. Ví dụ: DeepSeek → <code>https://api.deepseek.com/v1</code>, model <code>deepseek-chat</code>. Groq → <code>https://api.groq.com/openai/v1</code>. Ollama → <code>http://127.0.0.1:11434</code>, model <code>qwen2.5:7b</code>.</div>
   </div>
 
   <div class="card">
